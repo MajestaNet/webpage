@@ -71,18 +71,22 @@ import BrandMark from './BrandMark.astro';
     return repos;
   }
 
-  function projectCard(project: ReturnType<typeof selectTopRepos>[number]): HTMLAnchorElement {
-    const card = document.createElement('a');
+  function projectCard(project: ReturnType<typeof selectTopRepos>[number]): HTMLElement {
+    const card = document.createElement('article');
     card.className = 'project-card';
-    card.href = project.url;
-    card.rel = 'noopener noreferrer';
-    card.target = '_blank';
+
+    const repoLink = document.createElement('a');
+    repoLink.className = 'project-card-link';
+    repoLink.href = project.url;
+    repoLink.rel = 'noopener noreferrer';
+    repoLink.target = '_blank';
 
     const title = document.createElement('h3');
     title.textContent = project.name;
 
     const summary = document.createElement('p');
     summary.textContent = project.description;
+    repoLink.append(title, summary);
 
     const meta = document.createElement('div');
     meta.className = 'project-meta';
@@ -94,8 +98,17 @@ import BrandMark from './BrandMark.astro';
     const stars = document.createElement('span');
     stars.textContent = `${project.stars} ★`;
     meta.append(stars);
+    if (project.website) {
+      const website = document.createElement('a');
+      website.className = 'project-site';
+      website.href = project.website.href;
+      website.rel = 'noopener noreferrer';
+      website.target = '_blank';
+      website.textContent = project.website.label;
+      meta.append(website);
+    }
 
-    card.append(title, summary, meta);
+    card.append(repoLink, meta);
     return card;
   }
 

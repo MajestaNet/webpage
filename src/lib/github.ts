@@ -2,7 +2,7 @@ export const GITHUB_ORG = 'MajestaNet';
 export const GITHUB_ORG_URL = `https://github.com/${GITHUB_ORG}`;
 export const MAX_REPOS = 4;
 export const REPOS_ENDPOINT = `https://api.github.com/orgs/${GITHUB_ORG}/repos?type=public&sort=pushed&per_page=100`;
-export const CACHE_KEY = 'majesta.repos.v2';
+export const CACHE_KEY = 'majesta.repos.v3';
 export const CACHE_TTL_MS = 10 * 60 * 1000;
 
 export type GithubRepo = {
@@ -25,7 +25,33 @@ export type ProjectCard = {
   url: string;
   language: string | null;
   stars: number;
+  website: WebsiteLink | null;
 };
+
+export type WebsiteLink = {
+  href: string;
+  label: string;
+};
+
+export function websiteFromHomepage(homepage: string | null | undefined): WebsiteLink | null {
+  const raw = homepage?.trim() ?? '';
+  if (!raw) return null;
+
+  const withScheme = /^[a-z][a-z\d+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+  let url: URL;
+  try {
+    url = new URL(withScheme);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (!url.hostname || url.hostname === '.') return null;
+
+  return {
+    href: url.href,
+    label: url.hostname.replace(/\.$/, ''),
+  };
+}
 
 export function selectTopRepos(
   repos: GithubRepo[],
@@ -41,6 +67,7 @@ export function selectTopRepos(
       url: repo.html_url,
       language: repo.language,
       stars: repo.stargazers_count,
+      website: websiteFromHomepage(repo.homepage),
     }));
 }
 

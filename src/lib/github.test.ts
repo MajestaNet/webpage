@@ -62,6 +62,30 @@ describe('selectTopRepos', () => {
     const [card] = selectTopRepos([repo({ name: 'bare', description: '  ' })]);
     expect(card.description).toMatch(/open source/i);
   });
+
+  it('turns a GitHub website into a domain link, including a host without a scheme', () => {
+    const [bare, absolute, blank, unsafe] = selectTopRepos([
+      repo({ name: 'one', homepage: 'one.majesta.net', pushed_at: '2026-04-01T00:00:00Z' }),
+      repo({
+        name: 'site',
+        homepage: 'https://majesta.net/docs',
+        pushed_at: '2026-03-01T00:00:00Z',
+      }),
+      repo({ name: 'blank', homepage: '   ', pushed_at: '2026-02-01T00:00:00Z' }),
+      repo({ name: 'script', homepage: 'javascript:alert(1)', pushed_at: '2026-01-01T00:00:00Z' }),
+    ]);
+
+    expect(bare.website).toEqual({
+      href: 'https://one.majesta.net/',
+      label: 'one.majesta.net',
+    });
+    expect(absolute.website).toEqual({
+      href: 'https://majesta.net/docs',
+      label: 'majesta.net',
+    });
+    expect(blank.website).toBeNull();
+    expect(unsafe.website).toBeNull();
+  });
 });
 
 describe('parseRepoCache', () => {
